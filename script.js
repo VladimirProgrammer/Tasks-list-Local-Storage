@@ -1,4 +1,75 @@
 'use strict';
+// Selecting elements
+const taskAdder = document.querySelector('.taskAdder');
+const myTasks = document.querySelector('.myTasks');
+const clear = document.querySelector('.clear');
+
+class Task {
+  constructor(textTask, done) {
+    this.textTask = textTask;
+    this.done = done;
+  }
+}
+
+class App {
+  tasks = [];
+  constructor() {
+    taskAdder.addEventListener('submit', this.addTask.bind(this));
+    myTasks.addEventListener('click', this.toggleDone.bind(this));
+    clear.addEventListener('click', this.clearLS.bind(this));
+    this.outputTasks();
+    this.getLocalStorage();
+  }
+
+  toggleDone(e) {
+    const myEl = e.target;
+    const mySel = myEl.dataset.index;
+    //myEl.classList.toggle('done');
+    this.tasks[mySel].done = !this.tasks[mySel].done;
+    this.outputTasks();
+    this.saveStorage();
+  }
+
+  addTask(e) {
+    e.preventDefault();
+    const textTask = document.querySelector(`[name=task]`).value;
+    const task = new Task(textTask, '');
+    this.tasks.push(task);
+    this.outputTasks();
+    this.saveStorage();
+    // reset the form
+    taskAdder.reset();
+  }
+
+  outputTasks() {
+    this.tasks.length > 0 ? (clear.disabled = false) : (clear.disabled = true);
+    let html = this.tasks.map((data, i) => {
+      let myClass = data.done ? 'done' : '';
+      //prettier-ignore
+      return `<li><div data-index= ${i} class="${myClass}">${data.textTask}</div></li>`;
+    });
+    myTasks.innerHTML = html.join('');
+  }
+  clearLS() {
+    if (confirm('Are you sure to clear your list?')) {
+      localStorage.removeItem('taskList');
+      window.location.reload();
+    }
+  }
+  saveStorage() {
+    localStorage.setItem('taskList', JSON.stringify(this.tasks));
+  }
+  getLocalStorage() {
+    const data = JSON.parse(localStorage.getItem('taskList'));
+    // We need to add || [] otherwise this.task will be null and the push method will not work
+    this.tasks = data || [];
+    if (!data) return;
+    this.tasks.forEach(el => this.outputTasks());
+  }
+}
+const app = new App();
+
+/* The same task list but implemented with the functional code
 
 const taskAdder = document.querySelector('.taskAdder');
 const myTasks = document.querySelector('.myTasks');
@@ -32,6 +103,7 @@ function addTask(e) {
   outputTasks();
   saveStorage();
   // reset the form
+  console.log(this);
   this.reset();
 }
 
@@ -55,40 +127,4 @@ function clearLS() {
     localStorage.removeItem('taskList');
     window.location.reload();
   }
-}
-
-/*
-const date = document.querySelector('.date');
-const color = document.querySelector('.color');
-const btn = document.querySelector('button');
-const listI = document.querySelector('.uList');
-
-class Element {
-  constructor(date, color) {
-    this.date = date;
-    this.color = color;
-  }
-}
-
-class App {
-  arr = [];
-  constructor() {
-    btn.addEventListener('click', this.createEl.bind(this));
-  }
-  createEl(e) {
-    e.preventDefault();
-    const el = new Element(date.value, color.value);
-    /* this.arr.push(el);
-    console.log(...this.arr);
-
-    this.renderEl(el);
-    date.value = color.value = '';
-  }
-  renderEl(el) {
-    let html = `<li style="background-color: ${el.color}">${el.date} has ${el.color}</li>`;
-    listI.insertAdjacentHTML('afterbegin', html);
-  }
-}
-
-const app = new App();
-*/
+}*/
